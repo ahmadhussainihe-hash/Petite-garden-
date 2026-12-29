@@ -129,6 +129,8 @@ body{padding-bottom:28px!important}
 .rowlink b{font-size:1rem;font-weight:800}
 .rowlink small{display:block;color:#8a8a8a;font-size:.8rem;font-weight:400}
 html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.tile{position:relative}
+.bd{position:absolute;top:10px;left:10px;min-width:28px;height:28px;padding:0 7px;border-radius:14px;background:#e0a100;color:#fff;font-size:.85rem;font-weight:800;display:flex;align-items:center;justify-content:center}
 </style></head><body><header></header><div class="sc"></div><main id="m"></main><script>
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('gesturechange',e=>e.preventDefault());
@@ -267,8 +269,9 @@ function empPage(){
 }
 function setHid(k,v){(D.hid=D.hid||{})[k]=v;done()}
 function home(){
- const T2=[['staff','الموظفين','الرواتب والدوام والإجازات'],['inv','المخزون','الكميات والنواقص'],['rep','التقارير','المبيعات والصندوق'],['items','الإعدادات','التطبيق والفروع']].filter(t=>t[0]=='items'||!(D.hid||{})[t[0]]);
- return `<div class="tiles">${T2.map(t=>`<button class="tile" onclick="go(()=>tab='${t[0]}',1)"><span class="ic">${IC[t[0]]}</span>${t[1]}<small>${t[2]}</small></button>`).join('')}</div>`;
+ const shortN=mine(D.p).filter(low).length;
+ const T2=[['staff','الموظفين','الرواتب والدوام والإجازات'],['inv','المخزون',shortN?shortN+' ناقص':'الكميات والنواقص'],['rep','التقارير','المبيعات والصندوق'],['items','الإعدادات','التطبيق والفروع']].filter(t=>t[0]=='items'||!(D.hid||{})[t[0]]);
+ return `<div class="tiles">${T2.map(t=>`<button class="tile" onclick="go(()=>tab='${t[0]}',1)"><span class="ic">${IC[t[0]]}</span>${t[1]}<small>${t[2]}</small>${t[0]=='inv'&&shortN?`<span class="bd">${shortN}</span>`:''}</button>`).join('')}</div>`;
 }
 function logout(){u=null;view=null;unl=0;login()}
 function done(){save();draw()}
@@ -293,7 +296,7 @@ function inv(A){
  const row=p=>`<div style="padding:8px 0;border-bottom:1px solid #eee"><div class="li" style="border:0;padding:0"><b>${esc(p.n)}</b><span>${p.q==null?'بدون كمية':p.q+' '+un(p)+(p.q<=0?' 🔴 خلص':low(p)?' 🟠 ناقص':' 🟢')}</span></div><div class="row">${p.q==null?btn(`count(${p.id})`,'سجّل الكمية'):btn(`move(${p.id},1)`,'+ وارد')+btn(`move(${p.id},-1)`,'− صرف')+btn(`count(${p.id})`,'جرد')+btn(`limit(${p.id})`,'الحد')}${p.m?btn(`del('p',${p.id})`,'حذف'):''}</div></div>`;
  return card('النواقص ('+L.length+')',L.map(p=>li(esc(p.n),p.q+' '+un(p))).join('')||'<p>ما في نواقص مسجّلة.</p>')
  +card('المستودع',A.map(row).join('')||none)
- +card('مادة جديدة (بن، حليب، سكر...)',`<input id="mn" placeholder="اسم المادة"><select id="mu"><option>كغم</option><option>لتر</option><option>قطعة</option><option>علبة</option><option>كيس</option></select><input id="mq" type="number" inputmode="decimal" placeholder="الكمية الموجودة"><input id="mm" type="number" inputmode="decimal" placeholder="الحد الأدنى للتنبيه"><button onclick="addM()">أضف للمستودع</button>`)
+ +card('مادة جديدة (بن، حليب، سكر...)',`<input id="mn" placeholder="اسم المادة"><select id="mu"><option>كغم</option><option>لتر</option><option>قطعة</option><option>علبة</option><option>كرتونة</option><option>كيس</option></select><input id="mq" type="number" inputmode="decimal" placeholder="الكمية الموجودة"><input id="mm" type="number" inputmode="decimal" placeholder="الحد الأدنى للتنبيه"><button onclick="addM()">أضف للمستودع</button>`)
  +card('آخر الحركات',mine(D.mv||[]).slice(-30).reverse().map(x=>li(esc(x.n)+' <small>'+x.k+' · '+day(x.d)+'</small>',`<bdi dir="ltr">${x.q>0?'+':''}${x.q}</bdi> ${esc(x.un)}`)).join('')||none)+`<button class="o" onclick="clearMv()">مسح سجل هذا الفرع</button>`}
 function clearMv(){if(!confirm('مسح كل حركات '+BR[b]+'؟ الكميات الموجودة ما بتتغير، بس السجل بينمسح.'))return;D.mv=(D.mv||[]).filter(x=>x.b!=b);done()}
 function opening(){const v=parseFloat(prompt('رصيد بداية الصندوق',D.open[b]));if(v>=0){D.open[b]=v;done()}}
