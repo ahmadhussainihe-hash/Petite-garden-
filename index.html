@@ -32,7 +32,7 @@ const IMG={garden:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAIAAAC
 const K='petite-v1',BR={garden:'petite garden',bakery:'petite bakery'};
 let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
 D=D||{pin:'',staff:{garden:'',bakery:''},p:[],s:[],x:[],open:{garden:0,bakery:0}};
-let u=null,b='garden',tab='sale',per='day',all=false;
+let unl=0,eed=null,u=null,b='garden',tab='staff',per='day',all=false;
 const $=i=>document.getElementById(i),m=$('m');
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){alert('تعذّر الحفظ على الجهاز')}};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -53,6 +53,7 @@ function settings(P){
  +card('التصنيفات',cats().map((c,i)=>li(esc(c),'',`delC(${i})`)).join('')+`<div class="row"><input id="cn" placeholder="تصنيف جديد"><button onclick="addC()">أضف</button></div>`)
  +card('الفرع',`<input id="bn" value="${BR[b]}"><button onclick="rename()">غيّر الاسم</button><label>غيّر اللوجو<input type="file" accept="image/*" onchange="logo(this)"></label>`)
  +card('رمز القفل',`<input id="p0" type="password" inputmode="numeric" placeholder="الرمز الحالي"><input id="p1" type="password" inputmode="numeric" placeholder="الرمز الجديد"><button onclick="pin()">غيّر الرمز</button>`)
+ +card('نسخة احتياطية',`<p>تنزيل كل البيانات كملف. اعملها أسبوعياً على الأقل.</p><button class="o" onclick="backup()">نزّل نسخة احتياطية</button>`)
  +`<button class="o" onclick="logout()">تسجيل خروج</button>`;
 }
 function saveP(){const n=$('pn').value.trim(),pr=num('pp'),q=num('pq');if(!n||!(pr>0))return alert('اكتب الاسم والسعر');const o={n,c:$('pc').value,pr,q:isNaN(q)?null:q},p=D.p.find(p=>p.id==ed&&p.b==b);
@@ -82,6 +83,7 @@ function draw(){
   h+=card('مبيعات اليوم',mine(D.s).filter(r=>day(r.d)==day(Date.now())).reverse().map(r=>li(esc(r.n)+' × '+r.q,jd(r.t),`del('s',${r.id})`)).join('')||none);
  }
  if(tab=='exp')h+=card('مصروف جديد',`<input id="en" placeholder="على شو؟"><input id="ea" type="number" inputmode="decimal" placeholder="المبلغ"><button onclick="spend()">سجّل المصروف</button>`)+card('المصاريف',mine(D.x).slice(-50).reverse().map(r=>li(esc(r.n)+' <small>'+day(r.d)+'</small>',jd(r.t),`del('x',${r.id})`)).join('')||none);
+ if(tab=='staff')h+=staffTab();
  if(tab=='items')h+=settings(P);
  if(tab=='inv')h+=inv(A);
  if(tab=='rep'){
@@ -92,9 +94,18 @@ function draw(){
   h+=`<div class="row"><select onchange="per=this.value;draw()">${[['day','اليوم'],['month','هالشهر'],['all','الكل']].map(o=>`<option value="${o[0]}" ${per==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><select onchange="all=this.value=='1';draw()"><option value="0">هالفرع</option><option value="1" ${all?'selected':''}>الفرعين</option></select></div>`;
   h+=card('الصافي',`<div class="big">${jd(sum(S)-sum(X))}</div>`+li('المبيعات',jd(sum(S)))+li('المصاريف',jd(sum(X))))+card('الصندوق الحالي',`<div class="big">${jd(cash)}</div><button class="o" onclick="opening()">عدّل رصيد بداية ${BR[b]}</button>`)+card('الأكثر مبيعاً',Object.entries(top).sort((a,c)=>c[1]-a[1]).slice(0,5).map(e=>li(esc(e[0]),e[1])).join('')||none)+card('نسخة احتياطية',`<button onclick="backup()">نزّل نسخة</button><label>استرجاع نسخة<input type="file" accept=".json" onchange="restore(this)"></label>`);
  }
- const T=[['sale','🛒\nالبيع'],['exp','💸\nالمصاريف'],['inv','📦\nالمخزون'],['rep','📊\nالتقارير'],['items','⚙️\nالإعدادات']];
+ const T=[['staff','👥\nالموظفين'],['inv','📦\nالمخزون'],['rep','📊\nالتقارير'],['items','⚙️\nالإعدادات']];
  m.innerHTML=h+`<nav>${T.map(t=>`<button class="${t[0]==tab?'':'o'}" onclick="tab='${t[0]}';draw()">${t[1]}</button>`).join('')}</nav>`;
 }
+function staffTab(){
+ if(Date.now()>unl)return card('الإدارة محمية',`<p>ادخل رمز القفل عشان تشوف الموظفين والرواتب. بتفتح لـ 5 دقايق.</p><input id="lp" type="password" inputmode="numeric" placeholder="الرمز"><button onclick="unlock()">افتح</button>`);
+ const E=D.emp||[],e0=E.find(e=>e.id==eed),v=x=>x==null?'':esc(x);
+ return card(e0?'تعديل موظف':'موظف جديد',`<input id="en2" placeholder="الاسم الكامل" value="${v(e0&&e0.n)}"><input id="er" placeholder="المنصب" value="${v(e0&&e0.r)}"><select id="eb">${Object.keys(BR).map(k=>`<option value="${k}" ${(e0?e0.b:b)==k?'selected':''}>${BR[k]}</option>`).join('')}</select><input id="es" type="number" inputmode="decimal" placeholder="الراتب الأساسي" value="${v(e0&&e0.s)}"><input id="eh" type="number" inputmode="decimal" placeholder="ساعات الدوام بالأسبوع" value="${v(e0&&e0.h)}"><button onclick="saveE()">${e0?'حفظ التعديل':'أضف الموظف'}</button>${e0?'<button class="o" onclick="eed=null;draw()">إلغاء</button>':''}`)
+ +card('الموظفين ('+E.length+')',E.map(e=>li(`<b>${esc(e.n)}</b><small>${esc(e.r||'')} · ${esc(BR[e.b]||'')}</small>`,`${jd(e.s||0)} · ${e.h||0} ساعة <button class="o" onclick="eed=${e.id};draw()">تعديل</button>`,`del('emp',${e.id})`)).join('')||none)
+ +card('الإدارة',`<button class="o" onclick="unl=0;draw()">اقفل الآن</button>`);
+}
+function unlock(){if(($('lp').value||'')!==D.pin)return alert('الرمز غلط');unl=Date.now()+5*60000;setTimeout(draw,5*60000+500);draw()}
+function saveE(){const n=$('en2').value.trim(),s=num('es'),h=num('eh'),o={n,r:$('er').value.trim(),b:$('eb').value,s:isNaN(s)?0:s,h:isNaN(h)?0:h};if(!n)return alert('اكتب اسم الموظف');D.emp=D.emp||[];const e=D.emp.find(e=>e.id==eed);if(e)Object.assign(e,o);else D.emp.push({id:id(),...o});eed=null;done()}
 function logout(){u=null;login()}
 function done(){save();draw()}
 function sell(){const p=D.p.find(p=>p.id==$('it').value),q=Math.floor(num('q'));
