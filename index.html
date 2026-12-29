@@ -157,6 +157,7 @@ function draw(){
  m.innerHTML=h+nav();
  anim();
 }
+function sw(k){view=null;b=k;ed=null;nv=0;document.body.classList.add('sw');draw();scrollTo(0,0);setTimeout(()=>document.body.classList.remove('sw'),450)}
 const TABS=[['staff','👥\nالموظفين'],['inv','📦\nالمخزون'],['rep','📊\nالتقارير'],['items','⚙️\nالإعدادات']];
 const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const ST={w:'دوام',l:'إجازة',a:'غياب',h:'عطلة رسمية'};
