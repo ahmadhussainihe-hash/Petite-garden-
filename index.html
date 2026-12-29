@@ -294,7 +294,8 @@ function inv(A){
  return card('النواقص ('+L.length+')',L.map(p=>li(esc(p.n),p.q+' '+un(p))).join('')||'<p>ما في نواقص مسجّلة.</p>')
  +card('المستودع',A.map(row).join('')||none)
  +card('مادة جديدة (بن، حليب، سكر...)',`<input id="mn" placeholder="اسم المادة"><select id="mu"><option>كغم</option><option>لتر</option><option>قطعة</option><option>علبة</option><option>كيس</option></select><input id="mq" type="number" inputmode="decimal" placeholder="الكمية الموجودة"><input id="mm" type="number" inputmode="decimal" placeholder="الحد الأدنى للتنبيه"><button onclick="addM()">أضف للمستودع</button>`)
- +card('آخر الحركات',mine(D.mv||[]).slice(-30).reverse().map(x=>li(esc(x.n)+' <small>'+x.k+' · '+day(x.d)+'</small>',`<bdi dir="ltr">${x.q>0?'+':''}${x.q}</bdi> ${esc(x.un)}`)).join('')||none)}
+ +card('آخر الحركات',mine(D.mv||[]).slice(-30).reverse().map(x=>li(esc(x.n)+' <small>'+x.k+' · '+day(x.d)+'</small>',`<bdi dir="ltr">${x.q>0?'+':''}${x.q}</bdi> ${esc(x.un)}`)).join('')||none)+`<button class="o" onclick="clearMv()">مسح سجل هذا الفرع</button>`}
+function clearMv(){if(!confirm('مسح كل حركات '+BR[b]+'؟ الكميات الموجودة ما بتتغير، بس السجل بينمسح.'))return;D.mv=(D.mv||[]).filter(x=>x.b!=b);done()}
 function opening(){const v=parseFloat(prompt('رصيد بداية الصندوق',D.open[b]));if(v>=0){D.open[b]=v;done()}}
 function del(k,i){if(!confirm('متأكد من الحذف؟'))return;const r=D[k].find(r=>r.id==i);
  if(k=='s'){const p=D.p.find(p=>p.id==r.pid);if(p&&p.q!=null)p.q+=r.q}D[k]=D[k].filter(x=>x!==r);done()}
