@@ -210,15 +210,17 @@ const TABS=[['home','الرئيسية'],['staff','الموظفين'],['inv','ا�
 const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const ST={w:'دوام',l:'إجازة',a:'غياب',h:'عطلة رسمية'};
 function nav(){return ''}
-function backBar(){return `<div class="bk"><button class="o bkb" aria-label="الصفحة الرئيسية" title="الصفحة الرئيسية" onclick="go(()=>tab='home',-1)">${IC.home}</button></div>`}
-function go(fn,d){view=null;fn();nv=d;scrollTo(0,0);draw()}
+function backBar(){return `<div class="bk"><button class="o bkb" aria-label="رجوع" onclick="back()"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/></svg></button></div>`}
+let hist=[];
+function go(fn,d){if(d>0)hist.push({tab,view});view=null;fn();nv=d;scrollTo(0,0);draw()}
+function back(){const p=hist.pop()||{tab:'home',view:null};tab=p.tab;view=p.view;nv=-1;scrollTo(0,0);draw()}
 function anim(){if(!nv)return;m.classList.remove('f','b');void m.offsetWidth;m.classList.add(nv>0?'f':'b');nv=0}
 function unlock(){if(($('lp').value||'')!==D.pin)return alert('الرمز غلط');unl=Date.now()+5*60000;setTimeout(draw,5*60000+500);draw()}
 function staffTab(){
  if(Date.now()>unl)return card('الإدارة محمية',`<p>ادخل رمز القفل عشان تشوف الموظفين والرواتب. بتفتح لـ 5 دقايق.</p><input id="lp" type="password" inputmode="numeric" placeholder="الرمز"><button onclick="unlock()">افتح</button>`);
- const E=D.emp||[];
+ const E=(D.emp||[]).filter(e=>e.b==b);
  return card('موظف جديد',`<input id="en2" placeholder="الاسم الكامل"><input id="er" placeholder="المسمى الوظيفي"><select id="eb">${Object.keys(BR).map(k=>`<option value="${k}" ${k==b?'selected':''}>${BR[k]}</option>`).join('')}</select><input id="es" type="number" inputmode="decimal" placeholder="الراتب الأساسي"><input id="eh" type="number" inputmode="decimal" placeholder="ساعات الدوام بالأسبوع"><button onclick="saveE()">أضف الموظف</button>`)
- +card('الموظفين ('+E.length+')',E.map(e=>`<div class="li rowlink" onclick="openEmp(${e.id})"><span><b>${esc(e.n)}</b><small>${esc(e.r||'')}</small></span><span class="chev">‹</span></div>`).join('')||none)
+ +card('موظفو '+BR[b]+' ('+E.length+')',E.map(e=>`<div class="li rowlink" onclick="openEmp(${e.id})"><span><b>${esc(e.n)}</b><small>${esc(e.r||'')}</small></span><span class="chev">‹</span></div>`).join('')||none)
  +card('قفل الإدارة',`<button class="o" onclick="unl=0;draw()">اقفل الآن</button>`);
 }
 function saveE(){const n=$('en2').value.trim(),s=num('es'),h=num('eh');if(!n)return alert('اكتب اسم الموظف');(D.emp=D.emp||[]).push({id:id(),n,r:$('er').value.trim(),b:$('eb').value,s:isNaN(s)?0:s,h:isNaN(h)?0:h,off:[],log:{}});done()}
@@ -256,7 +258,7 @@ function empPage(){
  if(vD){const r=log[vD]||{},opts=[['','بدون تسجيل'],...Object.entries(ST)].map(o=>`<option value="${o[0]}" ${(r.t||'')==o[0]?'selected':''}>${o[1]}</option>`).join('');
   dayForm=card('تسجيل يوم '+vD,`<select id="dt">${opts}</select><input id="dh" type="number" inputmode="decimal" placeholder="الساعات الفعلية" value="${r.h!=null?r.h:(perDay||'')}"><button onclick="saveDay()">حفظ اليوم</button><button class="o" onclick="vD=null;draw()">إلغاء</button>`)}
  const sum=card('ملخص '+monthName,`<div class="stats"><div><b>${wk}</b><small>أيام دوام</small></div><div><b>${lv}</b><small>إجازة</small></div><div><b>${ab}</b><small>غياب</small></div><div><b>${ho}</b><small>عطلة رسمية</small></div></div>`+li('الساعات الفعلية',hrs+' ساعة')+li('المتوقع حسب الدوام',exp.toFixed(1)+' ساعة')+li('الحالة',`<b>${lbl} (${diff>0?'+':''}${diff.toFixed(1)} ساعة)</b>`));
- return `<div class="top"><button class="o" onclick="go(()=>{view=null;tab='home'},-1)">‹ الصفحة الرئيسية</button><span>${v(e.n)}</span></div>`+info+pay+hours+cal+dayForm+sum+card('حذف',`<button class="o" onclick="delEmp()">حذف الموظف</button>`);
+ return `<div class="top"><button class="o bkb" aria-label="رجوع" onclick="back()"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/></svg></button><span>${v(e.n)}</span></div>`+info+pay+hours+cal+dayForm+sum+card('حذف',`<button class="o" onclick="delEmp()">حذف الموظف</button>`);
 }
 function setHid(k,v){(D.hid=D.hid||{})[k]=v;done()}
 function home(){
