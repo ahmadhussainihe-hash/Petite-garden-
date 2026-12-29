@@ -69,6 +69,7 @@ button{transition:transform .15s,background .2s}
 .wk{font-size:.75rem;text-align:center;color:#888}
 .dy{width:100%;aspect-ratio:1;padding:0;margin:0;border-radius:10px;background:#f4f4f4;color:#333;font-weight:700;border:2px solid transparent;font-size:.9rem}
 .dy.sel{border-color:var(--c)}
+.dy.today{border-color:var(--c);box-shadow:0 0 0 3px var(--s)}
 .dy.w,.lg.w{background:#dcefd9;color:#1f5a2a}
 .dy.ot,.lg.ot{background:#d9e6fb;color:#1d4ed8}
 .dy.sh,.lg.sh{background:#fde3c8;color:#9a4b00}
@@ -195,7 +196,7 @@ function empPage(){
   if(r){if(r.t=='w'){wk++;hrs+=r.h||0;c=!perDay?'w':r.h>perDay+.01?'ot':r.h<perDay-.01?'sh':'w'}else c=r.t}
   if(r&&r.t=='l')lv++;if(r&&r.t=='a')ab++;if(r&&r.t=='h')ho++;
   if(!off.includes(wd)&&!(r&&(r.t=='h'||r.t=='l')))exp+=perDay;
-  cells+=`<button class="dy ${c}${k==vD?' sel':''}" onclick="pickDay('${k}')">${d}</button>`;
+  cells+=`<button class="dy ${c}${k==day(Date.now())?' today':''}${k==vD?' sel':''}" onclick="pickDay('${k}')">${d}</button>`;
  }
  const diff=hrs-exp,lbl=diff>0.01?'أوفر تايم':diff<-0.01?'ساعات أقل':'مطابق';
  const monthName=new Date(Y,Mo-1,1).toLocaleDateString('ar',{month:'long',year:'numeric'});
@@ -207,7 +208,7 @@ function empPage(){
  if(vD){const r=log[vD]||{},opts=[['','بدون تسجيل'],...Object.entries(ST)].map(o=>`<option value="${o[0]}" ${(r.t||'')==o[0]?'selected':''}>${o[1]}</option>`).join('');
   dayForm=card('تسجيل يوم '+vD,`<select id="dt">${opts}</select><input id="dh" type="number" inputmode="decimal" placeholder="الساعات الفعلية" value="${r.h!=null?r.h:(perDay||'')}"><button onclick="saveDay()">حفظ اليوم</button><button class="o" onclick="vD=null;draw()">إلغاء</button>`)}
  const sum=card('ملخص '+monthName,`<div class="stats"><div><b>${wk}</b><small>أيام دوام</small></div><div><b>${lv}</b><small>إجازة</small></div><div><b>${ab}</b><small>غياب</small></div><div><b>${ho}</b><small>عطلة رسمية</small></div></div>`+li('الساعات الفعلية',hrs+' ساعة')+li('المتوقع حسب الدوام',exp.toFixed(1)+' ساعة')+li('الحالة',`<b>${lbl} (${diff>0?'+':''}${diff.toFixed(1)} ساعة)</b>`));
- return `<div class="top"><button class="o" onclick="go(()=>view=null,-1)">‹ رجوع</button><span>${v(e.n)}</span></div>`+info+pay+hours+cal+dayForm+sum+card('حذف',`<button class="o" onclick="delEmp()">حذف الموظف</button>`);
+ return `<div class="top"><button class="o" onclick="go(()=>{view=null;tab='staff'},-1)">🏠 الرئيسية</button><span>${v(e.n)}</span></div>`+info+pay+hours+cal+dayForm+sum+card('حذف',`<button class="o" onclick="delEmp()">حذف الموظف</button>`);
 }
 function logout(){u=null;view=null;unl=0;login()}
 function done(){save();draw()}
